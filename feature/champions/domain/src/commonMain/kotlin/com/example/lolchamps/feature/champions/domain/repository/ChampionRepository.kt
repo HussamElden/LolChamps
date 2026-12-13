@@ -5,5 +5,6 @@ import com.example.lolchamps.feature.champions.domain.model.ChampionSummaryDomai
 
 interface ChampionRepository {
     suspend fun getChampions(): Result<List<ChampionSummaryDomainModel>>
+
     suspend fun getChampionDetails(id: String): Result<ChampionDetailsDomainModel>
 }

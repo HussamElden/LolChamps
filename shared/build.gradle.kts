@@ -5,40 +5,47 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.ktlintGradle)
 }
 
 kotlin {
     listOf(
         iosArm64(),
-        iosSimulatorArm64()
+        iosSimulatorArm64(),
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
         }
     }
-    
+
     android {
-       namespace = "com.example.lolchamps.shared"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
-       minSdk = libs.versions.android.minSdk.get().toInt()
-    
-       compilerOptions {
-           jvmTarget = JvmTarget.JVM_11
-       }
-       androidResources {
-           enable = true
-       }
-       withHostTest {
-           isIncludeAndroidResources = true
-       }
-       withDeviceTestBuilder {
-           sourceSetTreeName = "test"
-       }.configure {
-           instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-       }
+        namespace = "com.example.lolchamps.shared"
+        compileSdk =
+            libs.versions.android.compileSdk
+                .get()
+                .toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+        androidResources {
+            enable = true
+        }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
+        withDeviceTestBuilder {
+            sourceSetTreeName = "test"
+        }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
     }
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
@@ -62,4 +69,24 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+// Compose Multiplatform injects generated resource-accessor code directly into these
+// main source sets, and ktlint-gradle's exclude mechanisms don't reliably filter it out
+// (see https://github.com/JLLeitschuh/ktlint-gradle/issues/579 and #724). Disabling
+// ktlint on these specific tasks rather than fighting that; shared's hand-written code
+// is boilerplate only, the real app logic lives in the feature modules.
+val ktlintTasksDisabledForGeneratedSources =
+    setOf(
+        "ktlintCommonMainSourceSetCheck",
+        "ktlintAndroidMainSourceSetCheck",
+        "ktlintIosArm64MainSourceSetCheck",
+        "ktlintIosSimulatorArm64MainSourceSetCheck",
+        "ktlintCommonMainSourceSetFormat",
+        "ktlintAndroidMainSourceSetFormat",
+        "ktlintIosArm64MainSourceSetFormat",
+        "ktlintIosSimulatorArm64MainSourceSetFormat",
+    )
+tasks.matching { it.name in ktlintTasksDisabledForGeneratedSources }.configureEach {
+    enabled = false
 }

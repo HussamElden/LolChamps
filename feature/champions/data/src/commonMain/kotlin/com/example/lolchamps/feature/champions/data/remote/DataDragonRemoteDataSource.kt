@@ -8,29 +8,38 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 
 class DataDragonRemoteDataSource(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
 ) {
     private var cachedVersion: String? = null
 
-    private suspend fun getLatestVersion():String {
+    private suspend fun getLatestVersion(): String {
         cachedVersion?.let { return it }
 
         val versions = httpClient.get(GET_LATEST_VERSION).body<List<String>>()
 
-        return versions.firstOrNull()
+        return versions
+            .firstOrNull()
             ?.also { cachedVersion = it }
             ?: error("Data Dragon returned no versions")
     }
 
     suspend fun getChampionList(): List<ChampionSummaryDto> {
         val version = getLatestVersion()
-        return httpClient.get(GET_CHAMPION_LIST.replace("{version}", version)).body<ChampionListResponseDto>().data.values.toList()
+        return httpClient
+            .get(GET_CHAMPION_LIST.replace("{version}", version))
+            .body<ChampionListResponseDto>()
+            .data.values
+            .toList()
     }
 
     suspend fun getChampionDetails(id: String): ChampionDetailsDto {
         val version = getLatestVersion()
-        val championDetailsResponse = httpClient.get(GET_CHAMPION_DETAILS.replace("{version}", version).replace("{id}", id)).body<ChampionDetailsResponseDto>()
-        return championDetailsResponse.data.values.find { it.id == id }?: error("Champion '$id' was missing from the response")
+        val championDetailsResponse =
+            httpClient
+                .get(
+                    GET_CHAMPION_DETAILS.replace("{version}", version).replace("{id}", id),
+                ).body<ChampionDetailsResponseDto>()
+        return championDetailsResponse.data.values.find { it.id == id } ?: error("Champion '$id' was missing from the response")
     }
 
     companion object {
