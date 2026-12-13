@@ -1,16 +1,53 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# LOLChamps
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+LOLChamps is a League of Legends champion browser built with Kotlin Multiplatform (Android + iOS), using Riot's [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) CDN as its data source.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Features
+
+- Champion list: browse all champions with their portrait image and name.
+- Champion details (planned): name, title, splash art, lore, roles, stats, passive, and Q/W/E/R abilities.
+- Local search by champion name (domain logic in place, not yet wired to the UI).
+
+## Architecture
+
+The project follows a Clean Architecture-style module split, with each feature's `data` and `presentation` layers depending only on its `domain` layer (never on each other):
+
+```
+:androidApp ──────► :shared
+:shared     ──────► feature presentation + data
+:feature:champions:presentation ──► :feature:champions:domain
+:feature:champions:data         ──► :feature:champions:domain
+```
+
+- **`:feature:champions:domain`** — pure Kotlin, zero framework dependencies. Domain models, repository interface, and use cases (`GetChampionListUseCase`, `GetChampionDetailsUseCase`, `SearchChampionListUseCase`).
+- **`:feature:champions:data`** — Ktor client talking to Data Dragon, DTOs, and mappers from DTO → domain model. The champion list's image URL is built here, not in the domain layer.
+- **`:feature:champions:presentation`** — Compose Multiplatform UI, ViewModel, UI state/models, and UI mappers from domain → UI model.
+- **`:shared`** — the umbrella module consumed by `:androidApp` (and iOS). Hosts cross-feature, app-wide setup: Koin's DI graph and Coil's `SingletonImageLoader` (see below).
+
+## Tech stack
+
+- **Kotlin Multiplatform** — shared business logic and UI across Android/iOS.
+- **Compose Multiplatform** — UI, including Material3.
+- **Ktor** — multiplatform HTTP client for Data Dragon (`OkHttp` engine on Android, `Darwin` on iOS); never Retrofit, since Retrofit isn't multiplatform.
+- **Koin** — dependency injection. Chosen over Hilt because Hilt is Android-only and can't be used in `commonMain`/`iosMain`.
+- **Coil 3** — async image loading for champion portraits, using its Ktor network fetcher (`coil-network-ktor3`) so it reuses the same per-platform Ktor engines as the rest of the app. Registered once in `:shared` via `initCoil()`, so every feature module gets it for free.
+- **kotlinx.serialization** — JSON (de)serialization for Data Dragon responses, and reserved for future Compose Navigation type-safe routes.
+- **ktlint** — code style enforcement (`./gradlew ktlintCheck` / `ktlintFormat`).
+
+## Data source
+
+Champion data comes from Riot's public Data Dragon CDN:
+
+- `https://ddragon.leagueoflegends.com/api/versions.json` — latest game version.
+- `https://ddragon.leagueoflegends.com/cdn/{version}/data/en_US/champion.json` — champion list.
+- `https://ddragon.leagueoflegends.com/cdn/{version}/data/en_US/champion/{championId}.json` — champion details.
+- `https://ddragon.leagueoflegends.com/cdn/{version}/img/champion/{image}` — champion portrait images.
+
+## Project layout
+
+* [/iosApp](./iosApp/iosApp) — the iOS app entry point (SwiftUI shell hosting the Compose Multiplatform UI).
+* [/shared](./shared/src) — app-wide shared code (`commonMain`, plus `androidMain`/`iosMain` for platform-specific wiring).
+* [/feature/champions](./feature/champions) — the champions feature, split into `domain`, `data`, and `presentation`.
 
 ### Running the apps
 
@@ -25,6 +62,11 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 - Android tests: `./gradlew :shared:testAndroidHostTest`
 - iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+
+### Linting
+
+- Check style: `./gradlew ktlintCheck`
+- Auto-fix: `./gradlew ktlintFormat`
 
 ---
 
