@@ -6,7 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.lolchamps.feature.champions.data.di.championDataModule
 import com.example.lolchamps.feature.champions.presentation.di.championPresentationModule
-import com.example.lolchamps.feature.champions.presentation.mainScreen.MainScreen
+import com.example.lolchamps.navigation.AppNavHost
 import org.koin.compose.KoinApplication
 import org.koin.dsl.koinConfiguration
 
@@ -24,7 +24,7 @@ fun App() {
             }),
         content = {
             MaterialTheme {
-                MainScreen()
+                AppNavHost()
             }
         },
     )

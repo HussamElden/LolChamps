@@ -1,5 +1,6 @@
 package com.example.lolchamps.feature.champions.presentation.mainScreen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -14,9 +15,12 @@ import coil3.compose.AsyncImage
 import com.example.lolchamps.feature.champions.presentation.mainScreen.models.ChampionSummaryUiModel
 
 @Composable
-fun ChampionListItem(champion: ChampionSummaryUiModel) {
+fun ChampionListItem(
+    champion: ChampionSummaryUiModel,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier.padding(8.dp).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(

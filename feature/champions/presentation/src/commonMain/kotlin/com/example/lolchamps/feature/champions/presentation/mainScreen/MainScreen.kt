@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun MainScreen() {
+fun MainScreen(onChampionClick: (championId: String) -> Unit) {
     val viewmodel: MainScreenViewmodel = koinViewModel()
     val state by
         viewmodel.uiState.collectAsStateWithLifecycle()
@@ -41,7 +41,10 @@ fun MainScreen() {
                 state.championList.let { list ->
                     items(list.size) { index ->
                         val champion = list[index]
-                        ChampionListItem(champion = champion)
+                        ChampionListItem(
+                            champion = champion,
+                            onClick = { onChampionClick(champion.id) },
+                        )
                     }
                 }
             }
