@@ -8,4 +8,5 @@ fun ChampionSummaryDomainModel.toUiModel(): ChampionSummaryUiModel =
         id = id,
         name = name,
         imageUrl = imageUrl,
+        roles = roles,
     )
