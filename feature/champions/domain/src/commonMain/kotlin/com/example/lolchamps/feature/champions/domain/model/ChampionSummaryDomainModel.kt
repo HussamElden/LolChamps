@@ -1,6 +1,5 @@
 package com.example.lolchamps.feature.champions.domain.model
 
-
 data class ChampionSummaryDomainModel(
     val version: String,
     val id: String,
@@ -9,7 +8,7 @@ data class ChampionSummaryDomainModel(
     val title: String,
     val summary: String,
     val gameplayRatings: ChampionInfoDomainModel,
-    val image: ImageDomainModel,
+    val imageUrl: String,
     val roles: List<String>,
     val resourceType: String,
     val stats: ChampionStatsDomainModel,

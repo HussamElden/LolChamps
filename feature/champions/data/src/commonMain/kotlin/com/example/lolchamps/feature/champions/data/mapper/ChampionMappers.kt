@@ -10,6 +10,7 @@ import com.example.lolchamps.feature.champions.data.model.ChampionStatsDto
 import com.example.lolchamps.feature.champions.data.model.ChampionSummaryDto
 import com.example.lolchamps.feature.champions.data.model.ImageDto
 import com.example.lolchamps.feature.champions.data.model.SkinDto
+import com.example.lolchamps.feature.champions.data.remote.DATA_DRAGON_HOST
 import com.example.lolchamps.feature.champions.domain.model.ChampionDetailsDomainModel
 import com.example.lolchamps.feature.champions.domain.model.ChampionInfoDomainModel
 import com.example.lolchamps.feature.champions.domain.model.ChampionPassiveDomainModel
@@ -38,11 +39,16 @@ internal fun ChampionSummaryDto.toDomain(): ChampionSummaryDomainModel =
         title = title,
         summary = blurb,
         gameplayRatings = info.toDomain(),
-        image = image.toDomain(),
+        imageUrl = buildChampionImageUrl(version = version, fileName = image.full),
         roles = tags,
         resourceType = partype,
         stats = stats.toDomain(),
     )
+
+private fun buildChampionImageUrl(
+    version: String,
+    fileName: String,
+): String = "https://$DATA_DRAGON_HOST/cdn/$version/img/champion/$fileName"
 
 internal fun ChampionDetailsDto.toDomain(): ChampionDetailsDomainModel =
     ChampionDetailsDomainModel(
@@ -158,22 +164,26 @@ private fun ChampionPassiveDto.toDomain(): ChampionPassiveDomainModel =
     )
 
 private fun JsonObject.toDomainMap(): Map<String, Any> =
-    entries.mapNotNull { (key, value) ->
-        value.toDomainValue()?.let { key to it }
-    }.toMap()
+    entries
+        .mapNotNull { (key, value) ->
+            value.toDomainValue()?.let { key to it }
+        }.toMap()
 
 private fun JsonElement.toDomainValue(): Any? =
     when (this) {
         JsonNull -> null
-        is JsonObject -> entries.mapNotNull { (key, value) ->
-            value.toDomainValue()?.let { key to it }
-        }.toMap()
+        is JsonObject ->
+            entries
+                .mapNotNull { (key, value) ->
+                    value.toDomainValue()?.let { key to it }
+                }.toMap()
         is JsonArray -> map(JsonElement::toDomainValue)
-        is JsonPrimitive -> when {
-            isString -> content
-            booleanOrNull != null -> booleanOrNull
-            longOrNull != null -> longOrNull
-            doubleOrNull != null -> doubleOrNull
-            else -> content
-        }
+        is JsonPrimitive ->
+            when {
+                isString -> content
+                booleanOrNull != null -> booleanOrNull
+                longOrNull != null -> longOrNull
+                doubleOrNull != null -> doubleOrNull
+                else -> content
+            }
     }
