@@ -21,16 +21,6 @@ data class ChampionInfoDomainModel(
     val difficultyRating: Int,
 )
 
-data class ImageDomainModel(
-    val fileName: String,
-    val spriteFileName: String,
-    val assetGroup: String,
-    val xOffset: Int,
-    val yOffset: Int,
-    val width: Int,
-    val height: Int,
-)
-
 data class ChampionStatsDomainModel(
     val health: Double,
     val healthPerLevel: Double,

@@ -5,7 +5,7 @@ data class ChampionDetailsDomainModel(
     val key: String,
     val name: String,
     val title: String,
-    val image: ImageDomainModel,
+    val splashImageUrl: String,
     val skins: List<SkinDomainModel>,
     val lore: String,
     val allyTips: List<String>,
@@ -36,7 +36,7 @@ data class ChampionSpellDomainModel(
     val maxAmmo: String,
     val range: List<Int>,
     val rangeDisplay: String,
-    val image: ImageDomainModel,
+    val imageUrl: String,
     val resource: String,
 )
 
@@ -54,5 +54,5 @@ data class ChampionSpellVarDomainModel(
 data class ChampionPassiveDomainModel(
     val name: String,
     val description: String,
-    val image: ImageDomainModel,
+    val imageUrl: String,
 )

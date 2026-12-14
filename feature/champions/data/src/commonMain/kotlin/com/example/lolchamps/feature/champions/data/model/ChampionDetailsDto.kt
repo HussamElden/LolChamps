@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class ChampionDetailsDto(
+    val version: String = "",
     val id: String,
     val key: String,
     val name: String,

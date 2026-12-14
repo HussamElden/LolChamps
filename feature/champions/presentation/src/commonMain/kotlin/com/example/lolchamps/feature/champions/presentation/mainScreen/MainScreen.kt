@@ -17,12 +17,12 @@ import org.koin.compose.viewmodel.koinViewModel
 fun MainScreen() {
     val viewmodel: MainScreenViewmodel = koinViewModel()
     val state by
-    viewmodel.uiState.collectAsStateWithLifecycle()
+        viewmodel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
     ) {
-        if(state.isLoading) {
+        if (state.isLoading) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
@@ -38,14 +38,13 @@ fun MainScreen() {
             }
         } else {
             LazyColumn {
-            state.championList.let { list->
-                items(list.size) { index ->
-                    val champion = list[index]
-                    ChampionListItem(champion = champion)
+                state.championList.let { list ->
+                    items(list.size) { index ->
+                        val champion = list[index]
+                        ChampionListItem(champion = champion)
+                    }
                 }
             }
-            }
         }
-
     }
 }

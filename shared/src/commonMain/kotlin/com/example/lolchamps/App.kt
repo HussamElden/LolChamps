@@ -14,14 +14,18 @@ import org.koin.dsl.koinConfiguration
 @Preview
 fun App() {
     LaunchedEffect(Unit) { initCoil() }
-    KoinApplication(configuration = koinConfiguration(declaration = {
-        modules(
-            championPresentationModule,
-            championDataModule
-        )
-    }), content = {
-        MaterialTheme {
-            MainScreen()
-        }
-    })
+    KoinApplication(
+        configuration =
+            koinConfiguration(declaration = {
+                modules(
+                    championPresentationModule,
+                    championDataModule,
+                )
+            }),
+        content = {
+            MaterialTheme {
+                MainScreen()
+            }
+        },
+    )
 }

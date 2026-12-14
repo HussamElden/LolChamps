@@ -39,7 +39,10 @@ class DataDragonRemoteDataSource(
                 .get(
                     GET_CHAMPION_DETAILS.replace("{version}", version).replace("{id}", id),
                 ).body<ChampionDetailsResponseDto>()
-        return championDetailsResponse.data.values.find { it.id == id } ?: error("Champion '$id' was missing from the response")
+        val championDetails =
+            championDetailsResponse.data.values.find { it.id == id }
+                ?: error("Champion '$id' was missing from the response")
+        return championDetails.copy(version = version)
     }
 
     companion object {

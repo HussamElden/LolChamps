@@ -22,6 +22,7 @@ class MainScreenViewmodel(
     init {
         getChampionList()
     }
+
     fun getChampionList() =
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }

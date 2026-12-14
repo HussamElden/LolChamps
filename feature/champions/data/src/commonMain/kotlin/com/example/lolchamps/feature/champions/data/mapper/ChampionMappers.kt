@@ -8,7 +8,6 @@ import com.example.lolchamps.feature.champions.data.model.ChampionSpellLevelTipD
 import com.example.lolchamps.feature.champions.data.model.ChampionSpellVarDto
 import com.example.lolchamps.feature.champions.data.model.ChampionStatsDto
 import com.example.lolchamps.feature.champions.data.model.ChampionSummaryDto
-import com.example.lolchamps.feature.champions.data.model.ImageDto
 import com.example.lolchamps.feature.champions.data.model.SkinDto
 import com.example.lolchamps.feature.champions.data.remote.DATA_DRAGON_HOST
 import com.example.lolchamps.feature.champions.domain.model.ChampionDetailsDomainModel
@@ -19,7 +18,6 @@ import com.example.lolchamps.feature.champions.domain.model.ChampionSpellLevelTi
 import com.example.lolchamps.feature.champions.domain.model.ChampionSpellVarDomainModel
 import com.example.lolchamps.feature.champions.domain.model.ChampionStatsDomainModel
 import com.example.lolchamps.feature.champions.domain.model.ChampionSummaryDomainModel
-import com.example.lolchamps.feature.champions.domain.model.ImageDomainModel
 import com.example.lolchamps.feature.champions.domain.model.SkinDomainModel
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -50,13 +48,25 @@ private fun buildChampionImageUrl(
     fileName: String,
 ): String = "https://$DATA_DRAGON_HOST/cdn/$version/img/champion/$fileName"
 
+private fun buildChampionSplashUrl(id: String): String = "https://$DATA_DRAGON_HOST/cdn/img/champion/splash/${id}_0.jpg"
+
+private fun buildSpellImageUrl(
+    version: String,
+    fileName: String,
+): String = "https://$DATA_DRAGON_HOST/cdn/$version/img/spell/$fileName"
+
+private fun buildPassiveImageUrl(
+    version: String,
+    fileName: String,
+): String = "https://$DATA_DRAGON_HOST/cdn/$version/img/passive/$fileName"
+
 internal fun ChampionDetailsDto.toDomain(): ChampionDetailsDomainModel =
     ChampionDetailsDomainModel(
         id = id,
         key = key,
         name = name,
         title = title,
-        image = image.toDomain(),
+        splashImageUrl = buildChampionSplashUrl(id),
         skins = skins.map(SkinDto::toDomain),
         lore = lore,
         allyTips = allytips,
@@ -64,8 +74,8 @@ internal fun ChampionDetailsDto.toDomain(): ChampionDetailsDomainModel =
         roles = tags,
         resourceType = partype,
         stats = stats.toDomain(),
-        abilities = spells.map(ChampionSpellDto::toDomain),
-        passive = passive.toDomain(),
+        abilities = spells.map { it.toDomain(version = version) },
+        passive = passive.toDomain(version = version),
     )
 
 private fun ChampionInfoDto.toDomain(): ChampionInfoDomainModel =
@@ -74,17 +84,6 @@ private fun ChampionInfoDto.toDomain(): ChampionInfoDomainModel =
         defenseRating = defense,
         magicRating = magic,
         difficultyRating = difficulty,
-    )
-
-private fun ImageDto.toDomain(): ImageDomainModel =
-    ImageDomainModel(
-        fileName = full,
-        spriteFileName = sprite,
-        assetGroup = group,
-        xOffset = x,
-        yOffset = y,
-        width = w,
-        height = h,
     )
 
 private fun ChampionStatsDto.toDomain(): ChampionStatsDomainModel =
@@ -119,7 +118,7 @@ private fun SkinDto.toDomain(): SkinDomainModel =
         hasChromas = chromas,
     )
 
-private fun ChampionSpellDto.toDomain(): ChampionSpellDomainModel =
+private fun ChampionSpellDto.toDomain(version: String): ChampionSpellDomainModel =
     ChampionSpellDomainModel(
         id = id,
         name = name,
@@ -139,7 +138,7 @@ private fun ChampionSpellDto.toDomain(): ChampionSpellDomainModel =
         maxAmmo = maxammo,
         range = range,
         rangeDisplay = rangeBurn,
-        image = image.toDomain(),
+        imageUrl = buildSpellImageUrl(version = version, fileName = image.full),
         resource = resource,
     )
 
@@ -156,11 +155,11 @@ private fun ChampionSpellVarDto.toDomain(): ChampionSpellVarDomainModel =
         key = key,
     )
 
-private fun ChampionPassiveDto.toDomain(): ChampionPassiveDomainModel =
+private fun ChampionPassiveDto.toDomain(version: String): ChampionPassiveDomainModel =
     ChampionPassiveDomainModel(
         name = name,
         description = description,
-        image = image.toDomain(),
+        imageUrl = buildPassiveImageUrl(version = version, fileName = image.full),
     )
 
 private fun JsonObject.toDomainMap(): Map<String, Any> =
